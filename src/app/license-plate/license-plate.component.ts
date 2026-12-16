@@ -1,4 +1,4 @@
-import {Component, input} from '@angular/core';
+import {Component, input, output} from '@angular/core';
 import {LicensePlate} from '../license-plate';
 
 @Component({
@@ -9,6 +9,7 @@ import {LicensePlate} from '../license-plate';
 export class LicensePlateComponent {
 
   plate = input.required<LicensePlate>();
-  buttonText =  input<string>();
+  buttonText = input<string>();
+  buttonClick = output<LicensePlate>();
 
 }

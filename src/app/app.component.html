@@ -1,15 +1,62 @@
-<!-- Insert navigation component here -->
+<nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
+  <span class="navbar-brand">License Plate Store</span>
+  <div class="navbar-collapse">
+    <ul class="navbar-nav mr-auto">
+      <li class="nav-item" [class.active]="activeView() === 'store'">
+        <button type="button" class="btn btn-link nav-link" (click)="activeView.set('store')">
+          Home
+        </button>
+      </li>
+      <li class="nav-item" [class.active]="activeView() === 'cart'">
+        <button type="button" class="btn btn-link nav-link" (click)="activeView.set('cart')">
+          My cart ({{cartService.cartContents.value().length}})
+        </button>
+      </li>
+    </ul>
+  </div>
+</nav>
 
 <main role="main">
-  <!-- Insert jumbotron component here -->
+  @if (activeView() === 'store') {
+    <app-jumbotron title="Welcome to our store"
+                   description="Browse our collection of license plates"/>
 
-  <div class="container">
-    <div class="row" >
-      <!-- License plates go here -->
+    <div class="container">
+      <button class="btn btn-info mb-3" (click)="licensePlates.reload()">
+        Refresh data
+      </button>
+
+      @if (cartService.cartMutation.status() === 'resolved') {
+        <div class="alert alert-success" role="alert">
+          {{cartService.cartMutation.value()?.result}}
+        </div>
+      } @else if (cartService.cartMutation.error()) {
+        <div class="alert alert-danger" role="alert">
+          Failed to update cart.
+        </div>
+      }
+
+      @if (licensePlates.error()) {
+        <div class="alert alert-danger" role="alert">
+          Unable to load license plates from server.
+        </div>
+      }
+
+      <div class="row">
+        @for (plate of licensePlates.value(); track plate._id) {
+          <app-license-plate [plate]="plate"
+            buttonText="Add to cart"
+            (buttonClick)="addToCart($event)"
+            class="col-md-4" style="margin-top: 20px">
+          </app-license-plate>
+        }
+      </div>
     </div>
-  </div>
+  } @else {
+    <app-cart-view />
+  }
 </main>
 
-<footer class="container">
-  <p>&copy; License Plate Store 2023</p>
+<footer class="container mt-4">
+  <p>&copy; License Plate Store 2026</p>
 </footer>

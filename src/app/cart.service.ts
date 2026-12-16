@@ -1,24 +1,35 @@
-import {inject, Injectable} from '@angular/core';
-import {Observable} from 'rxjs';
-import {LicensePlate} from './license-plate';
-import {HttpClient} from '@angular/common/http';
+import { effect, Service, signal } from '@angular/core';
+import { httpResource, HttpResourceRequest } from '@angular/common/http';
+import { LicensePlate } from './license-plate';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class CartService {
+  private readonly cartUpdateRequest = signal<HttpResourceRequest | undefined>(undefined);
 
-  private http = inject(HttpClient);
+  readonly cartContents = httpResource<LicensePlate[]>(() => 'http://localhost:8000/cart', {
+    defaultValue: []
+  });
 
-  getCartContents(): Observable<LicensePlate[]> {
-    return this.http.get<LicensePlate[]>('http://localhost:8000/cart');
+  readonly cartMutation = httpResource<{ result: string }>(() => this.cartUpdateRequest());
+
+  private readonly updateDone = effect(() => {
+    if (this.cartMutation.status() === 'resolved') {
+      this.cartContents.reload();
+    }
+  });
+
+  addToCart(plate: LicensePlate): void {
+    this.cartUpdateRequest.set({
+      url: `http://localhost:8000/cart/${plate._id}`,
+      method: 'PUT',
+      body: null
+    });
   }
 
-  addToCart(plate: LicensePlate): Observable<unknown> {
-    return this.http.put('http://localhost:8000/cart/' + plate._id, null);
-  }
-
-  removeFromCart(plate: LicensePlate): Observable<unknown> {
-    return this.http.delete('http://localhost:8000/cart/' + plate._id);
+  removeFromCart(plate: LicensePlate): void {
+    this.cartUpdateRequest.set({
+      url: `http://localhost:8000/cart/${plate._id}`,
+      method: 'DELETE'
+    });
   }
 }
